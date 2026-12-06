@@ -33,6 +33,11 @@ const GuestRoute = ({ isAuthenticated, children, isLoading, user }) => {
   if (isLoading) {
     return <div>Loading...</div>;
   }
+  console.log("GuestRoute:", {
+    pathname: window.location.pathname,
+    isAuthenticated,
+    roles: user?.roles
+  });
 
   // Allow authenticated users to access onboarding pages
   const allowedPaths = [
@@ -56,7 +61,7 @@ const GuestRoute = ({ isAuthenticated, children, isLoading, user }) => {
     }
 
     if (roles.includes("USER")) {
-      return <Navigate to="/user/profile" replace />;
+      return <Navigate to="/user/userhome" replace />;
     }
   }
 

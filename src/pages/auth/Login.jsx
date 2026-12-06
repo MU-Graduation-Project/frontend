@@ -51,7 +51,7 @@ const [showPassword, setShowPassword] = useState(false);
         })
       );
 
-      navigate("/user/profile");
+      navigate("/user/userhome");
     } catch (error) {
       toast.error(
         error?.data?.message ||

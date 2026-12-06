@@ -45,6 +45,8 @@ const CompleteProfileEventGoer = lazy(
 );
 const Recommendations = lazy(() => import("./pages/userPages/Recommendations"));
 const EventDetails = lazy(() => import("./pages/userPages/EventDetails"));
+const UserHome = lazy(() => import("./pages/userPages/UserHome"));
+
 function App() {
   const dispatch = useDispatch();
   const { data, isLoading, isFetching } = useCheckAuthQuery();
@@ -63,8 +65,16 @@ function App() {
     }
   }, [data, isLoading, isFetching, dispatch]);
 
-  const authLoading = isLoading || isFetching;
-
+  // const authLoading = isLoading || isFetching;
+  const authLoading =
+    isLoading || isFetching || (data?.user && !isAuthenticated);
+console.log({
+  authLoading,
+  isLoading,
+  isFetching,
+  isAuthenticated,
+  user
+});
   return (
     <div className="app">
       <ToastContainer />
@@ -142,6 +152,7 @@ function App() {
               }
             >
               <Route path="profile" element={<UserProfile />} />
+              <Route path="userhome" element={<UserHome />} />
               <Route path="recommendations" element={<Recommendations />} />
               <Route path="event-details/:id" element={<EventDetails />} />
               <Route path="change-password" element={<ChangePassword />} />

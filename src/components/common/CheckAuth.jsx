@@ -12,6 +12,11 @@ const CheckAuth = ({ isAuthenticated, user, children, isLoading }) => {
       </div>
     );
   }
+  console.log("CheckAuth:", {
+    pathname: location.pathname,
+    isAuthenticated,
+    roles: user?.roles
+  });
 
   const pathname = location.pathname;
 

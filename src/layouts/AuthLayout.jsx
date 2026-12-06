@@ -7,7 +7,7 @@ function AuthLayout() {
       <div className="absolute bg-[#FFA46D4D] rounded-full h-[414px] w-[414px] -top-40 -right-60 z-0 "></div>
       <div className="absolute bg-[#FFA46D4D] rounded-full h-[414px] w-[414px] -bottom-20 -left-40 z-0 "></div>
       <div className="absolute bg-[#FFA46D4D] rounded-full h-[164px] w-[164px] bottom-75 -left-20 z-0"></div>
-      <div className="bg-[#FFFFFF] py-5 px-5 md:px-10 rounded-2xl z-1">
+      <div className="bg-[#FFFFFF] py-5 px-4 md:px-10 rounded-2xl z-1">
         <Outlet />
       </div>
     </div>
