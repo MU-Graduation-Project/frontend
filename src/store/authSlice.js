@@ -27,4 +27,21 @@ const authSlice = createSlice({
 });
 
 export const { setCredentials, logout } = authSlice.actions;
+
+export const applyAuthCredentials = (dispatch, response) => {
+  if (!response?.user || !response?.tokens?.accessToken) {
+    return false;
+  }
+
+  dispatch(
+    setCredentials({
+      user: response.user,
+      accessToken: response.tokens.accessToken,
+      refreshToken: response.tokens.refreshToken
+    })
+  );
+
+  return true;
+};
+
 export default authSlice.reducer;

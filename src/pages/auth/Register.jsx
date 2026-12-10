@@ -6,8 +6,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "../../store/authApi";
 // import { setCredentials } from "../../store/authSlice";
 import { registerSchema } from "../../validation/authSchemas";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "react-toastify";
+import GoogleAuthButton from "../../components/auth/GoogleAuthButton";
 function Register() {
 
   const navigate = useNavigate();
@@ -44,6 +45,31 @@ sessionStorage.setItem("registrationMode", activeMode);
     );
   }
 };
+
+  const handleGoogleSuccess = useCallback(
+    (response) => {
+      toast.success("Welcome");
+      const roles = response?.user?.roles || [];
+
+      if (roles.includes("ADMIN")) {
+        navigate("/admin/profile", { replace: true });
+        return;
+      }
+
+      if (roles.includes("SERVICE_PROVIDER")) {
+        navigate("/partner/profile", { replace: true });
+        return;
+      }
+
+      if (activeMode === "Provider") {
+        navigate("/auth/become-partner", { replace: true });
+        return;
+      }
+
+      navigate("/auth/completeEventGoerProfile", { replace: true });
+    },
+    [activeMode, navigate]
+  );
 
 
   return (
@@ -183,11 +209,15 @@ ${errors.password ? "border-red-500 focus:border-red-500" : "border-bordergrey f
         >
           {isLoading ? "Registering..." : "Register"}
         </button>
-        <br />
-        <div className="text-center">
-          <Link to="/auth/login">Already have an account?</Link>
-        </div>
       </form>
+      <div className="relative flex items-center justify-center">
+        <div className="absolute bg-[#3B3029] w-full h-[1px]"></div>
+        <span className="relative bg-white px-2 z-10 text-xs">Or</span>
+      </div>
+      <GoogleAuthButton onSuccess={handleGoogleSuccess} disabled={isLoading} />
+      <div className="text-center">
+        <Link to="/auth/login">Already have an account?</Link>
+      </div>
     </div>
   );
 }

@@ -18,6 +18,14 @@ export const authApi = apiSlice.injectEndpoints({
       })
     }),
 
+    googleAuth: builder.mutation({
+      query: (data) => ({
+        url: "/auth/google",
+        method: "POST",
+        body: data
+      })
+    }),
+
     logout: builder.mutation({
       query: () => ({
         url: "/auth/logout",
@@ -71,6 +79,7 @@ export const authApi = apiSlice.injectEndpoints({
 export const {
   useRegisterMutation,
   useLoginMutation,
+  useGoogleAuthMutation,
   useLogoutMutation,
   useCheckAuthQuery,
   useLazyCheckAuthQuery,

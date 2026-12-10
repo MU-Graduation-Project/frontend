@@ -6,12 +6,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
 import { useLoginMutation } from "../../store/authApi";
-import { setCredentials } from "../../store/authSlice";
+import { applyAuthCredentials } from "../../store/authSlice";
 import { loginSchema } from "../../validation/authSchemas";
-import Google from '../../Images/devicon_google.png'
+import GoogleAuthButton from "../../components/auth/GoogleAuthButton";
 import { IoEyeOutline } from "react-icons/io5";
 import { IoEyeOffOutline } from "react-icons/io5";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -30,28 +30,21 @@ const [showPassword, setShowPassword] = useState(false);
     }
   });
 
+  const handleAuthSuccess = useCallback(() => {
+    toast.success("Welcome");
+    navigate("/user/userhome");
+  }, [navigate]);
+
   const onSubmit = async (formData) => {
- 
     try {
       const response = await login(formData).unwrap();
-     toast.success("Welcome")
 
-      if (!response?.user || !response?.tokens?.accessToken) {
-        // console.log("Invalid login response:", response);
-        toast.error(response)
+      if (!applyAuthCredentials(dispatch, response)) {
+        toast.error(response?.message || "Invalid login response.");
         return;
       }
-   
 
-      dispatch(
-        setCredentials({
-          user: response.user,
-          accessToken: response.tokens.accessToken,
-          refreshToken: response.tokens.refreshToken
-        })
-      );
-
-      navigate("/user/userhome");
+      handleAuthSuccess();
     } catch (error) {
       toast.error(
         error?.data?.message ||
@@ -132,22 +125,18 @@ ${errors.password ? "border-1 border-red-500 focus:border-red-500" : " border-1 
         >
           {isLoading ? "Logging In..." : "Log In"}
         </button>
-        <br />
-        <div className="relative flex items-center justify-center ">
-          <div className="absolute bg-[#3B3029] w-full h-[1px]"></div>
-
-          <span className="relative bg-white px-2 z-10 text-xs">Or</span>
-        </div>
-        <button className="flex justify-center gap-1 items-center text-[#633E2B] w-full py-2  font-[500]  my-5 rounded-3xl border-[#633E2B] border-1">
-          <img src={Google} alt="Googleicon" className="w-[20px] h-[20px]" />
-          Continue with Google
-        </button>
-        <div className="text-center">
-          <Link to="/auth/register" className="text-xs  ">
-            Don’t have an account? Sign In
-          </Link>
-        </div>
       </form>
+      <div className="relative flex items-center justify-center ">
+        <div className="absolute bg-[#3B3029] w-full h-[1px]"></div>
+
+        <span className="relative bg-white px-2 z-10 text-xs">Or</span>
+      </div>
+      <GoogleAuthButton onSuccess={handleAuthSuccess} disabled={isLoading} />
+      <div className="text-center">
+        <Link to="/auth/register" className="text-xs  ">
+          Don’t have an account? Sign In
+        </Link>
+      </div>
     </div>
   );
 }
