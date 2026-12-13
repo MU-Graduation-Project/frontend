@@ -46,7 +46,10 @@ const CompleteProfileEventGoer = lazy(
 const Recommendations = lazy(() => import("./pages/userPages/Recommendations"));
 const EventDetails = lazy(() => import("./pages/userPages/EventDetails"));
 const UserHome = lazy(() => import("./pages/userPages/UserHome"));
-
+const Cat = lazy(() => import("./pages/organizerPages/Cat/Cat"));
+const EventsByCategory = lazy(
+  () => import("./pages/userPages/EventsByCategory")
+);
 function App() {
   const dispatch = useDispatch();
   const { data, isLoading, isFetching } = useCheckAuthQuery();
@@ -85,6 +88,14 @@ console.log({
             <Route path="/" element={<MainLayout />}>
               <Route index element={<Home />} />
               <Route path="/unauthorized" element={<UnAuth />} />
+              <Route
+                path="/user/event-details/:id"
+                element={<EventDetails />}
+              />
+              <Route
+                path="/user/category/:categoryId"
+                element={<EventsByCategory />}
+              />
             </Route>
 
             {/* Auth Routes */}
@@ -178,6 +189,7 @@ console.log({
             >
               <Route path="profile" element={<OrganizerProfile />} />
               <Route path="plan" element={<EventPlan />} />
+              <Route path="cat" element={<Cat />} />
             </Route>
 
             {/* Partner */}

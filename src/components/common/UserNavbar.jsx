@@ -122,7 +122,7 @@ const notifications = [
           {initials}
         </span>
         {openRightMenu ? (
-          <div className=" absolute flex flex-col border border-1 border-[#E5D7CE] bg-white z-5 top-12 right-0 p-6 rounded-lg ">
+          <div className=" absolute flex flex-col border border-1 border-[#E5D7CE] bg-white z-50 top-12 right-0 p-6 rounded-lg  ">
             <h3 className="font-semibold">
               <span className="capitalize me-1">{user.firstName}</span>
               <span>
@@ -207,7 +207,7 @@ const notifications = [
             {initials}
           </span>
           {openRightMenu && (
-            <div className="absolute flex flex-col border border-[#E5D7CE] bg-white z-50 top-65 right-15 p-6 rounded-lg w-64">
+            <div className="absolute flex flex-col border border-[#E5D7CE] bg-white  top-65 right-15 p-6 rounded-lg w-64 z-200">
               <h3 className="font-semibold">
                 <span className="capitalize me-1">{user.firstName}</span>
                 <span>
