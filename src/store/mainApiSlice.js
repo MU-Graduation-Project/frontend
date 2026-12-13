@@ -6,6 +6,23 @@ export const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: "http://localhost:3000/api/v1",
     credentials: "include",
+    paramsSerializer: (params) => {
+      const searchParams = new URLSearchParams();
+
+      Object.entries(params).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === "") return;
+
+        if (Array.isArray(value)) {
+          value.forEach((item) => {
+            searchParams.append(key, item);
+          });
+        } else {
+          searchParams.append(key, value);
+        }
+      });
+
+      return searchParams.toString();
+    },
     prepareHeaders: (headers, { getState, endpoint }) => {
       const { accessToken, refreshToken } = getState().auth;
 
@@ -23,7 +40,8 @@ export const apiSlice = createApi({
     "User",
     "UserProfile",
     "ServiceProvider",
-    "AdminServiceProviders"
+    "AdminServiceProviders",
+    "Recommendations"
   ],
 
   endpoints: () => ({})

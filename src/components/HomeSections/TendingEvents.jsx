@@ -1,39 +1,14 @@
 import { useState, useEffect } from "react";
-
-import trend1 from "../../Images/trend1.jpg";
-import trend2 from "../../Images/trend2.jpg";
-import trend3 from "../../Images/trend3.jpg";
-
-const events = [
-  {
-    image: trend1,
-    title: "AI & Future Tech Summit",
-    date: "29.11.2026",
-    attendees: "8,000 attendees",
-    description:
-      "A technology summit exploring the latest advancements in artificial intelligence, emerging technologies, and their impact on the future of various industries."
-  },
-  {
-    image: trend2,
-    title: "Kazem Al Saher Live Concert",
-    date: "29.11.2026",
-    attendees: "10,000 attendees",
-    description:
-      "A live concert featuring Kazem Al Saher, bringing together his most popular songs and a rich selection of Arabic music in an unforgettable musical experience."
-  },
-  {
-    image: trend3,
-    title: "Cairo Literature & Arts Festival",
-    date: "30.2.2027",
-    attendees: "12,000 attendees",
-    description:
-      "A cultural festival celebrating literature and the arts through book discussions, poetry readings, creative workshops, and artistic exhibitions."
-  }
-];
-
+import { useGetTrendyEventsQuery } from "../../store/userApi";
+import { useNavigate } from "react-router-dom";
 const TrendingEvents = () => {
+  const { data, isLoading } = useGetTrendyEventsQuery({
+    page: 1,
+    limit: 3
+  });
   const [active, setActive] = useState(0);
-
+  const navigate = useNavigate();
+const events = data?.events || [];
   useEffect(() => {
     const timer = setInterval(() => {
       setActive((prev) => (prev + 1) % 3);
@@ -65,7 +40,8 @@ const TrendingEvents = () => {
               return (
                 <div
                   key={index}
-                  onClick={() => setActive(index)}
+                  // onClick={() => setActive(index)}
+                  onClick={() => navigate(`/user/event-details/${event.id}`)}
                   className="absolute top-1/2 left-1/2
                  w-[85%] sm:w-[45%] lg:w-[31%]
 h-[350px] sm:h-[400px] lg:h-[450px]
@@ -83,7 +59,7 @@ h-[350px] sm:h-[400px] lg:h-[450px]
                   }}
                 >
                   <img
-                    src={event.image}
+                    src={event.imageUrl}
                     alt={event.title}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
@@ -95,7 +71,15 @@ h-[350px] sm:h-[400px] lg:h-[450px]
 
                   <div className="absolute bottom-0 left-0 w-full p-2 sm:p-4 text-white">
                     <p className="text-[9px] sm:text-xs text-gray-200 mb-2">
-                      {event.date} / {event.attendees}
+                      {new Date(event.startDateTime).toLocaleDateString(
+                        "en-US",
+                        {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric"
+                        }
+                      )}
+                      / {event.ticketsSold} attendees
                     </p>
 
                     <h3 className="font-bold text-xs sm:text-lg mb-2">

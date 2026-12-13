@@ -1,84 +1,93 @@
 import UserNavbar from "../../components/common/UserNavbar";
 import { useGetEventsRecommndationsQuery } from "../../store/userApi";
-import { CiHeart } from "react-icons/ci";
-import ConcertTrial from "../../Images/ConcertTrial.png";
-import { CiCalendarDate } from "react-icons/ci";
-import { IoLocationOutline } from "react-icons/io5";
-import { CiClock2 } from "react-icons/ci";
-import { useNavigate } from "react-router-dom";
+import EventCard from "../../components/userView/EventCard";
+import { useState, useEffect, useRef } from "react";
+
 const Recommendations = () => {
-  const { data: recommendations ,isLoading} =
-    useGetEventsRecommndationsQuery();
-    const navigate = useNavigate();
-    if (isLoading) return <p>Loading...</p>;
-  
+  const [page, setPage] = useState(1);
+  const [events, setEvents] = useState([]);
+  const observerRef = useRef(null);
+
+  const { data, isLoading, isFetching } = useGetEventsRecommndationsQuery({
+    page,
+    limit: 9
+  });
+
+  const hasMore = page < (data?.meta?.totalPages || 0);
+
+  // Add new events without duplicates
+  useEffect(() => {
+    if (data?.events) {
+      setEvents((prev) => {
+        if (page === 1) return data.events;
+
+        const newEvents = data.events.filter(
+          (event) => !prev.some((item) => item.id === event.id)
+        );
+
+        return [...prev, ...newEvents];
+      });
+    }
+  }, [data, page]);
+
+  // Infinite Scroll
+useEffect(() => {
+  const currentElement = observerRef.current;
+
+  if (!currentElement || !hasMore || isFetching || events.length === 0) {
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) {
+        setPage((prev) => prev + 1);
+      }
+    },
+    { threshold: 0.5 }
+  );
+
+  observer.observe(currentElement);
+
+  return () => observer.disconnect();
+}, [hasMore, isFetching, events.length]);
+  if (isLoading) return <p>Loading...</p>;
+
   return (
     <div>
       <UserNavbar />
+
       <div className="container mx-auto px-3 xl:px-12">
         <div className="my-10">
-          <div className="flex justify-between items-center">
-            <div>
-              <h3 className="text-secondary text-3xl font-bold">
-                Recommended For You
-              </h3>
-              <p className="text-lightbrown my-2">
-                Discover events picked for your interests and happening near
-                you.
-              </p>
-            </div>
-          </div>
+          <h3 className="text-secondary text-3xl font-bold">
+            Recommended For You
+          </h3>
+
+          <p className="text-lightbrown my-2">
+            Discover events picked for your interests and happening near you.
+          </p>
+
           <div className="grid my-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {recommendations?.events?.map((rec) => (
-              <div
-                className="  relative border-1 border-[#FCF4EF] p-4 rounded-xl"
-                key={rec.id}
-                onClick={() => navigate(`/user/event-details/${rec.id}`)}
-              >
-                <div className="w-full h-[350px] relative">
-                  <img
-                    src={ConcertTrial}
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                  <CiHeart className="absolute top-4 right-4 z-10 bg-black/60 p-2 rounded-full text-white text-4xl cursor-pointer" />
-                </div>
-                <h3 className="font-bold my-2 text-xl h-[50px]">{rec.title}</h3>
-                <p className="text-primary font-semibold my-3">
-                  EGP 350-15,000
-                </p>
-                <div className="text-[#7D6B60] ">
-                  <div className="w-full flex gap-1 flex-wrap my-2 text-sm">
-                    <p className="flex gap-1 items-center w-48">
-                      <CiCalendarDate />
-                      <span> Friday, Dec 18, 2026</span>
-                    </p>
-                    <p className="flex gap-1 items-center w-48">
-                      <CiClock2 />
-                      <span>10:00 AM – 5:00 PM</span>
-                    </p>
-                  </div>
-                  <p className="flex gap-1 items-center w-full my-2 text-sm">
-                    <IoLocationOutline />
-                    <span>The GrEEK Campus, Downtown Cairo, Egypt</span>
-                  </p>
-                  <p className="my-3 text-md">
-                    Explore AI innovations, emerging technologies, and trends
-                    shaping tomorrow's world.
-                  </p>
-                </div>
-                <button
-                  onClick={() => navigate(`/user/event-details/${rec.id}`)}
-                  className="text-background bg-primary p-2 w-full rounded-3xl bottom-5 "
-                >
-                  Book Now
-                </button>
-              </div>
+            {events.map((rec) => (
+              <EventCard key={rec.id} event={rec} />
             ))}
           </div>
+
+          {hasMore && (
+            <div ref={observerRef} className="text-center py-8 text-secondary">
+              {isFetching && "Loading more events..."}
+            </div>
+          )}
+
+          {!hasMore && events.length > 0 && (
+            <p className="text-center py-8 text-gray-400">
+              You've seen all events!
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
-}
+};
 
-export default Recommendations
+export default Recommendations;
